@@ -1,0 +1,10 @@
+.mat-tab-body-wrapper{
+    height: 100%;
+}
+<#if !IncludeSharing>
+.title{
+    padding: 10px 0px 0px 20px;
+}
+.top-breadcrumb{
+    margin-bottom: 0px !important;
+}</#if>

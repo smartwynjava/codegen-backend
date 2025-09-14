@@ -1,0 +1,8 @@
+.list-container{
+    width:100%;
+    .card{
+        height:auto;
+        max-width:900px;
+        width:100%;       
+    }
+}

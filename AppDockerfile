@@ -1,0 +1,55 @@
+FROM openjdk:8u272-jdk
+
+WORKDIR /
+
+#Install Spring Boot CLI
+RUN curl -O https://repo.spring.io/release/org/springframework/boot/spring-boot-cli/2.1.4.RELEASE/spring-boot-cli-2.1.4.RELEASE-bin.tar.gz
+RUN tar -xvf *.gz
+RUN rm -rf *.gz
+ENV SPRING_HOME /spring-2.1.4.RELEASE
+ENV PATH $SPRING_HOME/bin:$PATH
+
+#Install Node.js
+RUN curl -O https://nodejs.org/download/release/v12.16.2/node-v12.16.2-linux-x64.tar.gz
+RUN tar -xvf *.gz
+RUN rm -rf *.gz
+ENV NODEJS_HOME /node-v12.16.2-linux-x64
+ENV PATH $NODEJS_HOME/bin:$PATH
+
+#Install Angular CLI
+RUN npm install -g @angular/cli@12.2.4
+
+#Install Prettier
+RUN npm install prettier-plugin-java -g
+
+RUN npm install prettier -g
+
+#Install Maven
+
+RUN curl -O https://archive.apache.org/dist/maven/maven-3/3.5.4/binaries/apache-maven-3.5.4-bin.tar.gz
+RUN tar -xvf *.gz
+RUN rm -rf *.gz
+ENV MAVEN_HOME /apache-maven-3.5.4
+ENV PATH $MAVEN_HOME/bin:$PATH
+
+#Install Postgres JDBC Driver
+
+RUN curl -O https://jdbc.postgresql.org/download/postgresql-42.2.2.jar
+RUN mvn install:install-file "-Dfile=postgresql-42.2.2.jar" "-DgroupId=org.postgresql" "-DartifactId=postgresql" "-Dversion=42.2.2" "-Dpackaging=jar"
+
+# Install Git
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    apt-get install -y git
+
+ENV DEBIAN_FRONTEND noninteractive
+
+#Install Postgres Client
+RUN echo "y" | apt-get install postgresql-client
+
+ADD target/codegen-0.0.1-SNAPSHOT.jar codegen-0.0.1-SNAPSHOT.jar
+
+#expose port
+EXPOSE 5550
+#cmd to execute
+ENTRYPOINT ["java","-Djava.security.egd=file:/dev/./urandom","-jar","/codegen-0.0.1-SNAPSHOT.jar"]

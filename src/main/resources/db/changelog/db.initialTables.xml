@@ -1,0 +1,446 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-4.0.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.0.xsd">
+
+	<changeSet author="fastcode" id="1604897876857-17">
+        <createTable tableName="organization">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="organization_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+             <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    
+    <changeSet author="fastcode" id="1604897876857-15">
+        <createTable tableName="user">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="user_pkey"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="access_failed_count" type="INTEGER"/>
+            <column name="authentication_source" type="VARCHAR(64)"/>
+            <column name="email_address" type="VARCHAR(256)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email_confirmation_code" type="VARCHAR(328)"/>
+            <column name="first_name" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_active" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_email_confirmed" type="BOOLEAN"/>
+            <column name="is_lockout_enabled" type="BOOLEAN"/>
+            <column name="is_phone_number_confirmed" type="VARCHAR(255)"/>
+            <column name="two_factor_enabled" type="BOOLEAN"/>
+            <column name="last_login_time" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="last_name" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="lockout_end_date_utc" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="password" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone_number" type="VARCHAR(32)"/>
+            <column name="profile_picture_id" type="BIGINT"/>
+            <column name="should_change_password_on_next_login" type="BOOLEAN"/>
+           
+            <column name="user_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tenant_id" type="BIGINT">
+            <constraints nullable="false"/>
+            </column>
+        </createTable>
+        
+        <addUniqueConstraint columnNames="user_name, tenant_id " constraintName="user_name_tenant_ukuser" tableName="user"/>
+        <addForeignKeyConstraint baseColumnNames="tenant_id" baseTableName="user" constraintName="fk_user_tenantid" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organization" validate="true"/>
+        
+    </changeSet>
+    <changeSet author="fastcode" id="1604897876857-12">
+        <createTable tableName="role">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="role_pkey"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="display_name" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tenant_id" type="BIGINT">
+            <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint columnNames="name, tenant_id " constraintName="name_tenant_ukrole" tableName="role"/>
+        <addForeignKeyConstraint baseColumnNames="tenant_id" baseTableName="role" constraintName="fk_role_tenantid" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organization" validate="true"/>
+    </changeSet>
+
+    <changeSet author="fastcode" id="1604897876857-6">
+        <createTable tableName="permission">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="permission_pkey"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="display_name" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tenant_id" type="BIGINT">
+            <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+		<addForeignKeyConstraint baseColumnNames="tenant_id" baseTableName="permission" constraintName="fk_permission_tenantid" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organization" validate="true"/>
+        <addUniqueConstraint columnNames="name, tenant_id " constraintName="name_tenant_ukpermission" tableName="permission"/>
+
+    </changeSet>
+    <changeSet author="fastcode" id="1604897876857-7">
+        <createTable tableName="workspace">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="workspace_pkey"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITHOUT TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(255)"/>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="creator_id" type="BIGINT"/>
+            <column name="tenant_id" type="BIGINT">
+            <constraints nullable="false"/>
+            </column>
+        </createTable>
+		<addForeignKeyConstraint baseColumnNames="tenant_id" baseTableName="workspace" constraintName="fknrgoj1430w9cf2xob5n99b9il2r" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organization" validate="true"/>
+        <addUniqueConstraint columnNames="name, tenant_id" constraintName="uk_br8l0q43h1ygdohbp4htocj3h" tableName="workspace"/>
+        <addForeignKeyConstraint baseColumnNames="creator_id" baseTableName="workspace" constraintName="fkamp8paunoord8sqrq23s4u5xa" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="user" validate="true"/>
+
+    </changeSet>
+    <changeSet author="fastcode" id="1604897876857-10">
+        <createTable tableName="apps">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="apps_pkey"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="artifact_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="audit_trail" type="BOOLEAN"/>
+            <column name="authentication_info" type="TEXT"/>
+            <column name="branch_name" type="VARCHAR(255)"/>
+            <column name="created_date" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="database_name" type="VARCHAR(255)"/>
+            <column name="datasource_type" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(500)"/>
+            <column name="descriptive_field_mapping" type="TEXT"/>
+            <column name="sort_field_mapping" type="TEXT"/>
+            <column name="destination_path" type="VARCHAR(510)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="document_api" type="BOOLEAN"/>
+            <column name="email_api" type="BOOLEAN"/>
+            <column name="email_template_builder" type="BOOLEAN"/>
+            <column name="entities_fields_for_frontend" type="TEXT"/>
+            <column name="entity_history" type="BOOLEAN"/>
+            <column name="exclude_entities" type="TEXT"/>
+            <column name="generation_type" type="VARCHAR(255)"/>
+            <column name="git_company" type="VARCHAR(255)"/>
+            <column name="git_provider" type="VARCHAR(255)"/>
+            <column name="group_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="host_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="internationalization" type="BOOLEAN"/>
+            <column name="is_online" type="BOOLEAN"/>
+            <column name="jdbc_username" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="port" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="process_admin_app" type="BOOLEAN"/>
+            <column name="process_management" type="BOOLEAN"/>
+            <column name="registration" type="BOOLEAN"/>
+            <column name="reporting" type="BOOLEAN"/>
+            <column name="repository_name" type="VARCHAR(255)"/>
+            <column name="scheduler" type="BOOLEAN"/>
+            <column name="schema" type="VARCHAR(255)"/>
+            <column name="service_type" type="VARCHAR(255)"/>
+            <column name="service_value" type="VARCHAR(255)"/>
+            <column name="source_branch" type="VARCHAR(255)"/>
+            <column name="test_cases" type="BOOLEAN"/>
+            <column name="upgrade" type="BOOLEAN"/>
+            <column name="creator_id" type="BIGINT"/>
+            <column name="workspace_id" type="BIGINT"/>
+            <column name="tenant_id" type="BIGINT">
+            <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="creator_id" baseTableName="apps" constraintName="fknnoj1429w9cf2xob5n5b9il2i" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="user" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="tenant_id" baseTableName="apps" constraintName="fkngoj1429w9cf2xob5n44b9il2i" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organization" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="workspace_id" baseTableName="apps" constraintName="fk2rqtv6eit9ossj8vqyu5fcbjg" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="workspace" validate="true"/>
+
+    </changeSet>
+
+    <changeSet author="fastcode" id="1604897876857-3">
+        <createTable tableName="task">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="task_pkey"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="data" type="TEXT"/>
+            <column name="description" type="VARCHAR(256)"/>
+            <column name="status" type="VARCHAR(256)"/>
+            <column name="step_name" type="VARCHAR(256)"/>
+            <column name="type" type="VARCHAR(256)"/>
+            <column name="sub_type" type="VARCHAR(256)"/>
+            <column name="app_id" type="BIGINT"/>
+            <column name="tenant_id" type="BIGINT">
+            <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="app_id" baseTableName="task" constraintName="fkhg4jrp9y2gl4lqexk874yr1j5" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="apps" validate="true"/>
+		<addForeignKeyConstraint baseColumnNames="tenant_id" baseTableName="task" constraintName="fkhgoj1429w9cf2xob5n87b9il2i" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organization" validate="true"/>
+       
+    </changeSet>
+    <changeSet author="fastcode" id="1604897876857-4">
+        <createTable tableName="gitaccount">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="gitaccount_pkey"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="git_email" type="VARCHAR(255)"/>
+            <column name="git_oauth_token" type="VARCHAR(255)"/>
+            <column name="git_provider" type="VARCHAR(255)"/>
+            <column name="git_user" type="VARCHAR(255)"/>
+            <column name="github_company" type="VARCHAR(255)"/>
+            <column name="github_location" type="VARCHAR(255)"/>
+            <column name="is_company_account" type="BOOLEAN"/>
+            <column name="user_id" type="BIGINT"/>
+            <column name="tenant_id" type="BIGINT">
+            <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="gitaccount" constraintName="fkcqya4rvub4t4en9x9ornn2vy5" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="user" validate="true"/>
+		<addForeignKeyConstraint baseColumnNames="tenant_id" baseTableName="gitaccount" constraintName="fk_gitaccount_tenantid" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organization" validate="true"/>
+        
+    </changeSet>
+
+
+    <changeSet author="fastcode" id="1604897876857-1">
+        <createTable tableName="tokenverification">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="tokenverification_pkey"/>
+            </column>
+            <column name="token_type" type="VARCHAR(256)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="tokenverification_pkey"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expiration_time" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="token" type="VARCHAR(512)"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="id" baseTableName="tokenverification" constraintName="fk1xt7972clfbnetdco71di5ukb" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="user" validate="true"/>
+
+    </changeSet>
+    <changeSet author="fastcode" id="1604897876857-2">
+        <createTable tableName="userrole">
+            <column name="role_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="userrole_pkey"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="userrole_pkey"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tenant_id" type="BIGINT">
+            <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="userrole" constraintName="fktbick5dbrpnos6ll2175dt5qr" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="user" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="role_id" baseTableName="userrole" constraintName="fk5j6gggggggggfrtttt" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="role" validate="true"/>
+		<addForeignKeyConstraint baseColumnNames="tenant_id" baseTableName="userrole" constraintName="fk_userrole_tenantid" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organization" validate="true"/>
+        
+    </changeSet>
+
+    <changeSet author="fastcode" id="1604897876857-5">
+        <createTable tableName="applicationuser">
+            <column name="application_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="applicationuser_pkey"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="applicationuser_pkey"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="revoked" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="application_id" baseTableName="applicationuser" constraintName="fkpn6e4qc4ar1ruaxbwv2mjbuyc" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="apps" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="applicationuser" constraintName="fk538qbunjxrrnvts1dm97j3euu" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="user" validate="true"/>
+
+    </changeSet>
+
+    <changeSet author="fastcode" id="1604897876857-8">
+        <createTable tableName="userpermission">
+            <column name="permission_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="userpermission_pkey"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="userpermission_pkey"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="revoked" type="BOOLEAN"/>
+            <column name="tenant_id" type="BIGINT">
+            <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="userpermission" constraintName="fks5wddn2j2872axd91k4heuvoe" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="user" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="permission_id" baseTableName="userpermission" constraintName="fk5j6kxx2g0pxrd8ht2ss9e0uoe" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="permission" validate="true"/>
+		<addForeignKeyConstraint baseColumnNames="tenant_id" baseTableName="userpermission" constraintName="fk_userpermission_tenantid" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organization" validate="true"/>
+        
+    </changeSet>
+    <changeSet author="fastcode" id="1604897876857-9">
+        <createTable tableName="workspaceuser">
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="workspaceuser_pkey"/>
+            </column>
+            <column name="workspace_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="workspaceuser_pkey"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+
+        <addForeignKeyConstraint baseColumnNames="workspace_id" baseTableName="workspaceuser" constraintName="fkqkqbiuehd01ufyvvmrn9plndg" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="workspace" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="workspaceuser" constraintName="fk155pdiy3awy5r7tpq8o4cs9ev" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="user" validate="true"/>
+
+    </changeSet>
+
+    <changeSet author="fastcode" id="1604897876857-11">
+        <createTable tableName="jwt_entity">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="jwt_entity_pkey"/>
+            </column>
+            <column name="authentication_token" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="authorization_token" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_name" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tenant_id" type="BIGINT">
+            <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx" tableName="jwt_entity">
+            <column name="authorization_token"/>
+        </createIndex>
+        
+        <addForeignKeyConstraint baseColumnNames="tenant_id" baseTableName="jwt_entity" constraintName="fknkoj1429w9cf2xob5n91b9il2i" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organization" validate="true"/>
+       
+    </changeSet>
+
+    <changeSet author="fastcode" id="1604897876857-13">
+        <createTable tableName="gitcompany">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="gitcompany_pkey"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="git_account_id" type="BIGINT"/>
+            <column name="tenant_id" type="BIGINT">
+            <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="git_account_id" baseTableName="gitcompany" constraintName="fkmcoyeqlmw2o628kaefw78gym0" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="gitaccount" validate="true"/>
+<addForeignKeyConstraint baseColumnNames="tenant_id" baseTableName="gitcompany" constraintName="fk_gitcompany_tenantid" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organization" validate="true"/>
+        
+    </changeSet>
+    <changeSet author="fastcode" id="1604897876857-14">
+        <createTable tableName="rolepermission">
+            <column name="permission_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="rolepermission_pkey"/>
+            </column>
+            <column name="role_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="rolepermission_pkey"/>
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tenant_id" type="BIGINT">
+            <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="permission_id" baseTableName="rolepermission" constraintName="fk14kirk7t76s89r7er6c6ircbe" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="permission" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="role_id" baseTableName="rolepermission" constraintName="fkfa75v4h0djvvrq0pqrh0x9n3m" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="role" validate="true"/>
+		<addForeignKeyConstraint baseColumnNames="tenant_id" baseTableName="rolepermission" constraintName="fk_user_tenantid" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organization" validate="true"/>
+        
+    </changeSet>
+
+
+    <changeSet author="fastcode" id="1604897876857-16">
+        <createTable tableName="gitproject">
+            <column name="git_company_entity_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="git_projects" type="VARCHAR(255)"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="git_company_entity_id" baseTableName="gitproject" constraintName="fkowwccd3b0b4hgyr86115ebnkf" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="gitcompany" validate="true"/>
+
+    </changeSet>
+    
+</databaseChangeLog>

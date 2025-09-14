@@ -1,0 +1,305 @@
+package com.fastcode.codegen;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.text.SimpleDateFormat;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import com.fastcode.commons.logging.LoggingHelper;
+
+@Component
+public class GitRepositoryManager {
+    private String destinationPath = null;
+    private String command = null;
+    private static final SimpleDateFormat sdf = new SimpleDateFormat("yyyy.MM.dd.HH.mm.ss");
+    private static String GIT_VERSION_NOT_ALLOW_MERGE_UNRELATED_HISTORIES = "2.9.0";
+    public static String UPGRADE_BRANCH = "upgrade_application";
+    static final String GIT_TEMPLATE_FOLDER = "/templates";
+
+    @Autowired
+    private CodeGeneratorUtils codeGeneratorUtils;
+    
+    @Autowired
+    private CommandUtils commandUtils;
+    
+    @Autowired
+	private LoggingHelper logHelper;
+    
+    public void setDestinationPath(String path) {
+        destinationPath = path;
+    }
+    
+    public String getUpgradeBranchName()
+    {
+    	return UPGRADE_BRANCH;
+    }
+    
+    public void setUpgradeBranchName(String name)
+    {
+    	UPGRADE_BRANCH = name;
+    }
+    
+    public boolean getLatestFromOrigin(String branchName) {
+    	command = "pull origin " + branchName;
+    	String result = commandUtils.runGitProcess(command, destinationPath);
+        
+        if(result.isEmpty()) {
+        	logHelper.getLogger().error("Error occured while getting latest code from remote.");
+            return false;
+        }
+        return true; 
+    }
+    
+    public boolean isGitInstalled() {
+        command = "--version";
+        String result = commandUtils.runGitProcess(command , destinationPath);
+        String regex = ".*?((?<!\\w)\\d+([.-]\\d+)*).*";
+        result = result.replaceAll(regex, "$1");
+        if(result.isEmpty()) {
+        	logHelper.getLogger().error("\ngit is not found on your computer.");
+        	logHelper.getLogger().info("\nInstall git: \"https://git-scm.com/\"");
+           
+            return false;
+        }
+        return true; 
+    }
+
+    public Boolean isGitInitialized() {
+        command = "rev-parse -q --is-inside-work-tree";
+        String commandResult = commandUtils.runGitProcess(command, destinationPath);
+        return commandResult.trim().equalsIgnoreCase("true");
+    }
+
+    public void initializeGit() {
+        // Initialize directory as git repository
+        command = "init";
+        commandUtils.runGitProcess(command, destinationPath);
+ 
+        // Set required configuration
+        command = "config user.name \"fastCode\"";
+        commandUtils.runGitProcess(command, destinationPath);
+
+        command = "config user.email \"info@nfinityllc.com\"";
+        commandUtils.runGitProcess(command, destinationPath);
+    }
+
+    public boolean hasUncommittedChanges() {
+        //get git status
+        command = "status --porcelain";
+        String cmdOutput = commandUtils.runGitProcess(command, destinationPath);
+        //Unable to check for local changes:
+        //local changes found. Please commit/stash them before upgrading
+       
+        return !cmdOutput.isEmpty();
+    }
+
+    public String getCurrentBranch() {
+        command = "rev-parse -q --abbrev-ref HEAD";
+        String cmdOutput = commandUtils.runGitProcess(command, destinationPath);
+        //Unable to detect current Git branch
+        return cmdOutput;
+    }
+
+    public Boolean createUpgradeBranch() {
+   
+    //	Timestamp timestamp = new Timestamp(System.currentTimeMillis());
+    //	setUpgradeBranchName(getUpgradeBranchName().concat(sdf.format(timestamp)));
+    	
+        command = "rev-parse -q --verify " + getUpgradeBranchName();
+        String commandResult = commandUtils.runGitProcess(command, destinationPath);
+        if(commandResult.isEmpty()) {
+            command = "checkout --orphan " + getUpgradeBranchName();
+            commandUtils.runGitProcess(command, destinationPath);
+            //Unable to create ${UPGRADE_BRANCH} branch:
+            //Created branch ${UPGRADE_BRANCH}
+        }
+        else {
+       	 command = "checkout " + getUpgradeBranchName();
+            commandUtils.runGitProcess(command, destinationPath);
+       }
+        return true;
+    }
+    
+    public Boolean createNewBranch(String branchName) {
+        command = "rev-parse -q --verify " + branchName;
+        String commandResult = commandUtils.runGitProcess(command, destinationPath);
+        if(commandResult.isEmpty()) {
+            command = "checkout --orphan " + branchName;
+            commandUtils.runGitProcess(command, destinationPath);
+            //Unable to create ${UPGRADE_BRANCH} branch:
+            //Created branch ${UPGRADE_BRANCH}
+        }
+     
+        return true;
+    }
+
+    public void addToGitRepository(Boolean doUpgrade) {
+        if(!doUpgrade) {
+            commitApplication("Initial application generated by fastCode-1.0");
+        }
+        else {
+            commitUpgradeBranch();
+        }
+    }
+    
+    public void checkoutUpgradeBranch() {
+    	checkoutBranch(UPGRADE_BRANCH);
+    }
+
+    public void checkoutBranch(String branch) {
+    	command = "checkout -q " + branch;
+    	commandUtils.runGitProcess(command, destinationPath);
+    }
+    
+    public void mergeUpgradeBranch() {
+    	mergeBranch(UPGRADE_BRANCH);
+    }
+
+    public void mergeBranch(String branch) {
+    	//Merging changes back to source branch...
+        if(commandUtils.versionCompare(getGitVersion(),  GIT_VERSION_NOT_ALLOW_MERGE_UNRELATED_HISTORIES) == -1) {
+            command = "merge -q --no-edit " + branch;
+        }
+        else {
+            command = "merge -q --allow-unrelated-histories " + branch;
+        }
+        commandUtils.runGitProcess(command, destinationPath);
+        
+        //Check conflicts during merge
+        String result = getConflicts();
+        if(result != null && !result.isEmpty()) {
+        	command = "merge --abort";
+        	commandUtils.runGitProcess(command, destinationPath);
+        }
+        //Please fix conflicts listed below and commit!
+    }
+    
+    public String getConflicts() {
+    	String command = "git diff --name-only --diff-filter=U";
+    	return commandUtils.runGitProcess(command, destinationPath);
+    }
+    
+    public void abortMerge() {
+    	command = "merge --abort";
+    	commandUtils.runGitProcess(command, destinationPath);
+    }
+    
+    public void checkoutAndPushToBranch (String branchName) {
+    	command = "checkout " + branchName;
+    	commandUtils.runGitProcess(command, destinationPath);
+    	command = "push origin " + branchName;
+    	commandUtils.runGitProcess(command, destinationPath);
+    }
+
+    public void commitApplication(String msg) {
+        if(isGitInstalled() && isGitInitialized()) {
+            command = "git add -A";
+            runProcess(command, destinationPath);
+
+            command = "git commit -q -m \"" + msg + "\"";
+            runProcess(command, destinationPath);
+            System.out.print("Application successfully committed to Git.");
+        }
+        else {
+            System.out.print("The generated application could not be committed to Git, as a Git repository could not be initialized.");
+        }
+    }
+    
+    public String runProcess(String command, String path) {
+        String[] builderCommand = getBuilderCommand(command);
+        return runProcess(builderCommand, path, true);
+    }
+    
+    public String[] getBuilderCommand(String command) {
+        String[] builderCommand;
+        boolean isWindows = System.getProperty("os.name").toLowerCase().startsWith("windows");
+        if (isWindows) {
+            builderCommand = new String[] { "cmd.exe", "/c", command };
+        } else {
+            builderCommand = new String[] { "sh", "-c", command };
+        }
+        return builderCommand;
+    }
+    
+	public String runProcess(String[] command, String path, Boolean writeOutput) {
+    	try {
+    		ProcessBuilder	builder = new ProcessBuilder();
+
+			File cmdDirectory = new File(path);
+			
+			builder.command(command);
+			builder.directory(cmdDirectory);
+			builder.redirectErrorStream(true);
+			Process process=builder.start(); 
+			
+			StringBuilder outputValue = new StringBuilder();
+			BufferedReader br;
+			br = new BufferedReader(new InputStreamReader(process.getInputStream()));
+
+			String line;
+			boolean failed = false;
+			while ((line = br.readLine()) != null) {
+				if(line.startsWith("[ERROR]")) {
+					failed = true;
+				}
+				if (writeOutput) {
+					System.out.println(line);
+				}
+				outputValue.append(line);
+				outputValue.append("\n");
+			}
+			int exitCode = 0;
+			exitCode = process.waitFor();
+			assert exitCode == 0;
+			if(failed) {
+				return null;
+			}
+			return outputValue.toString().trim();
+			
+		} catch (IOException e) {
+			throw new InternalError(e);
+		} catch (InterruptedException e) {
+			throw new InternalError(e);
+		}
+
+    } 
+
+    public void commitUpgradeBranch() {
+        command = "git add -A";
+        runProcess(command, destinationPath);
+        //Unable to add resources in git:
+
+        //TODO: Add version dynamically
+        String commitMsg = "Generated with fastCode-1.0";
+        command = "git commit -q -m \"" + commitMsg + "\" -a --allow-empty --no-verify";
+        runProcess(command, destinationPath);
+        System.out.print("Application successfully committed to Git.");
+    }
+
+    public String getGitVersion() {
+        //String(msg.match(/([0-9]+\.[0-9]+\.[0-9]+)/g))
+        command = "--version";
+        String cmdOutput = commandUtils.runGitProcess(command, destinationPath);
+        cmdOutput = cmdOutput.replaceAll(".*?((?<!\\w)\\d+([.-]\\d+)*).*", "$1");
+        return cmdOutput;
+    }
+    
+    public void CopyGitFiles() {
+        Map<String, Object> root = new HashMap<>();
+       codeGeneratorUtils.generateFiles(getGitTemplates(), root, destinationPath,GIT_TEMPLATE_FOLDER);
+    }
+    
+    public Map<String, Object> getGitTemplates() {
+    	
+        Map<String, Object> gitTemplate = new HashMap<>();
+        gitTemplate.put("gitignore.ftl", ".gitignore");
+        return gitTemplate;
+    }
+
+}

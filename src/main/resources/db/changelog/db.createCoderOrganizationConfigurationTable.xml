@@ -1,0 +1,19 @@
+
+<changeSet author="fastcode" id="createCoderOrganizationConfigurationTable">
+	<createTable tableName="coder_organization_configuration">
+		<column name="auto_off_threshold" type="INTEGER" />
+		<column name="cpu_provisioning_rate" type="INTEGER" />
+		<column name="memory_provisioning_rate" type="INTEGER" />
+		<column name="description" type="VARCHAR(512)" />
+
+		<column name="version" type="BIGINT">
+			<constraints nullable="false" />
+		</column>
+
+		<column autoIncrement="true" name="id" type="BIGINT">
+			<constraints nullable="false" primaryKey="true"
+				primaryKeyName="coder_organization_configuration_pkey" />
+		</column>
+	</createTable>
+
+</changeSet>

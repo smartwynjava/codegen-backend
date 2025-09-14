@@ -1,0 +1,17 @@
+package com.fastcode.application.coderorganizationconfiguration;
+
+import com.fastcode.application.coderorganizationconfiguration.dto.CreateCoderOrganizationConfigurationInput;
+import com.fastcode.application.coderorganizationconfiguration.dto.CreateCoderOrganizationConfigurationOutput;
+import com.fastcode.application.coderorganizationconfiguration.dto.FindCoderOrganizationConfigurationByIdOutput;
+import com.fastcode.application.coderorganizationconfiguration.dto.UpdateCoderOrganizationConfigurationInput;
+import com.fastcode.application.coderorganizationconfiguration.dto.UpdateCoderOrganizationConfigurationOutput;
+
+public interface ICoderOrganizationConfigurationAppService {
+	public CreateCoderOrganizationConfigurationOutput create(CreateCoderOrganizationConfigurationInput organization);
+
+    public void delete(Long tenantId);
+
+    public UpdateCoderOrganizationConfigurationOutput update(Long tenantId, UpdateCoderOrganizationConfigurationInput input);
+
+    public FindCoderOrganizationConfigurationByIdOutput findById(Long tenantId);
+}

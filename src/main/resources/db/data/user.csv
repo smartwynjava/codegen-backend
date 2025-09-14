@@ -1,0 +1,2 @@
+email_address,password,is_active,first_name,last_name,phone_number,user_name,is_email_confirmed,version,tenant_id
+admin@demo.com,$2a$10$3Y/LrOiMmaY7XVNqvzux/.LK1GF.ySCoocpJ9NV.Nko7K9iWntABa,t,test,admin,,admin,true,0,1

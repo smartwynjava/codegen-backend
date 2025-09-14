@@ -1,0 +1,458 @@
+package [=PackageName].application.authorization.[=AuthenticationTable?lower_case]role;
+
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.HashMap;
+
+import org.assertj.core.api.Assertions;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Spy;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+import org.slf4j.Logger;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+
+<#if ProcessManagement>
+import [=PackageName].application.processmanagement.FlowableIdentityService;
+</#if>
+import [=PackageName].domain.authorization.[=AuthenticationTable?lower_case]role.*;
+import [=CommonModulePackage].search.*;
+<#if CompositeKeyClasses?? && CompositeKeyClasses?seq_contains(AuthenticationTable)>
+import [=PackageName].domain.model.[=AuthenticationTable]Id;
+</#if>
+import [=PackageName].application.authorization.[=AuthenticationTable?lower_case]role.dto.*;
+import [=PackageName].domain.model.Q[=AuthenticationTable]roleEntity;
+import [=PackageName].domain.model.[=AuthenticationTable]roleEntity;
+import [=PackageName].domain.model.[=AuthenticationTable]roleId;
+import [=PackageName].domain.model.[=AuthenticationTable]Entity;
+import [=PackageName].domain.authorization.[=AuthenticationTable?lower_case].I[=AuthenticationTable]Manager;
+import [=PackageName].domain.model.RoleEntity;
+import [=PackageName].domain.authorization.role.IRoleManager;
+import [=CommonModulePackage].logging.LoggingHelper;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.Predicate;
+
+@RunWith(SpringJUnit4ClassRunner.class)
+public class [=AuthenticationTable]roleAppServiceTest {
+    
+    @Spy
+	@InjectMocks
+	protected [=AuthenticationTable]roleAppService _appService;
+
+	@Mock
+	protected I[=AuthenticationTable]roleManager _[=AuthenticationTable?uncap_first]roleManager;
+	
+    @Mock
+	protected I[=AuthenticationTable]Manager  _[=AuthenticationTable?uncap_first]Manager;
+	
+    @Mock
+	protected IRoleManager  _roleManager;
+	
+	@Mock
+	protected I[=AuthenticationTable]roleMapper _mapper;
+
+	@Mock
+	protected Logger loggerMock;
+	<#if ProcessManagement>
+	
+ 	@Mock
+ 	protected FlowableIdentityService idmIdentityService;
+ 	</#if>
+
+	@Mock
+	protected LoggingHelper logHelper;
+
+	@Mock
+	protected [=AuthenticationTable]roleId [=AuthenticationTable?uncap_first]RoleId;
+	
+	protected static Long ID=15L;
+	@Before
+	public void setUp() throws Exception {
+
+		MockitoAnnotations.initMocks(_appService);
+		when(logHelper.getLogger()).thenReturn(loggerMock);
+		doNothing().when(loggerMock).error(anyString());
+	}
+	
+	@After
+	public void tearDown() throws Exception {
+	}
+	
+	@Test
+	public void find[=AuthenticationTable]roleById_IdIsNotNullAndIdDoesNotExist_ReturnNull() {
+
+		Mockito.when(_[=AuthenticationTable?uncap_first]roleManager.findById(any([=AuthenticationTable]roleId.class))).thenReturn(null);
+		Assertions.assertThat(_appService.findById([=AuthenticationTable?uncap_first]RoleId)).isEqualTo(null);
+	}
+	
+	@Test
+	public void find[=AuthenticationTable]roleById_IdIsNotNullAndIdExists_Return[=AuthenticationTable]role() {
+
+		[=AuthenticationTable]roleEntity [=AuthenticationTable?uncap_first]role = mock([=AuthenticationTable]roleEntity.class);
+		Mockito.when(_[=AuthenticationTable?uncap_first]roleManager.findById(any([=AuthenticationTable]roleId.class))).thenReturn([=AuthenticationTable?uncap_first]role);
+		Assertions.assertThat(_appService.findById([=AuthenticationTable?uncap_first]RoleId)).isEqualTo(_mapper.[=AuthenticationTable?uncap_first]roleEntityToFind[=AuthenticationTable]roleByIdOutput([=AuthenticationTable?uncap_first]role));
+	}
+	
+	@Test 
+    public void create[=AuthenticationTable]role_[=AuthenticationTable]roleIsNotNullAnd[=AuthenticationTable]IdOrPermssionIdIsNotNullAnd[=AuthenticationTable]roleDoesNotExist_Store[=AuthenticationTable]role() { 
+ 
+        [=AuthenticationTable]roleEntity [=AuthenticationTable?uncap_first]roleEntity = new [=AuthenticationTable]roleEntity(); 
+        Create[=AuthenticationTable]roleInput [=AuthenticationTable?uncap_first]role = mock(Create[=AuthenticationTable]roleInput.class); 
+        [=AuthenticationTable]Entity [=AuthenticationTable?uncap_first]Entity = mock ([=AuthenticationTable]Entity.class);
+		RoleEntity roleEntity=mock(RoleEntity.class);
+		Mockito.when(_[=AuthenticationTable?uncap_first]Manager.findById(<#if (AuthenticationType!="none" && !UserInput??)>any(Long.class)<#elseif AuthenticationType!="none" && UserInput??><#if CompositeKeyClasses?? && CompositeKeyClasses?seq_contains(ClassName)>any([=AuthenticationTable]Id.class)<#else><#list PrimaryKeys as key,value><#if value?lower_case == "long">anyLong()<#elseif value?lower_case == "integer">any(Integer.class)<#elseif value?lower_case == "short">any(Short.class)<#elseif value?lower_case == "double">any(Double.class)<#elseif value?lower_case == "string">anyString()</#if></#list></#if></#if>)).thenReturn([=AuthenticationTable?uncap_first]Entity);
+		Mockito.when(_roleManager.findById(anyLong())).thenReturn(roleEntity);
+		Mockito.doNothing().when([=AuthenticationTable?uncap_first]Entity).add[=AuthenticationTable]roles(any([=AuthenticationTable]roleEntity.class));
+		Mockito.doNothing().when(roleEntity).add[=AuthenticationTable]roles(any([=AuthenticationTable]roleEntity.class));
+		
+        Mockito.when(_mapper.create[=AuthenticationTable]roleInputTo[=AuthenticationTable]roleEntity(any(Create[=AuthenticationTable]roleInput.class))).thenReturn([=AuthenticationTable?uncap_first]roleEntity); 
+        Mockito.when(_[=AuthenticationTable?uncap_first]roleManager.create(any([=AuthenticationTable]roleEntity.class))).thenReturn([=AuthenticationTable?uncap_first]roleEntity); 
+        <#if ProcessManagement>
+        doNothing().when(idmIdentityService).addUserGroupMapping(anyString(),anyString());
+	    </#if>
+	    
+        Assertions.assertThat(_appService.create([=AuthenticationTable?uncap_first]role)).isEqualTo(_mapper.[=AuthenticationTable?uncap_first]AndRoleEntityToCreate[=AuthenticationTable?cap_first]roleOutput([=AuthenticationTable?uncap_first]Entity, roleEntity)); 
+    } 
+
+    @Test 
+	public void create[=AuthenticationTable]role_[=AuthenticationTable]roleInputIsNotNullAnd[=AuthenticationTable]IdOrPermssionIdIsNotNullAndRoleIsAlreadyAssigned_Store[=AuthenticationTable]role() { 
+
+		[=AuthenticationTable]roleEntity [=AuthenticationTable?uncap_first]roleEntity = new [=AuthenticationTable]roleEntity(); 
+		Create[=AuthenticationTable]roleInput [=AuthenticationTable?uncap_first]role = mock(Create[=AuthenticationTable]roleInput.class);
+		[=AuthenticationTable]Entity [=AuthenticationTable?uncap_first]Entity = mock ([=AuthenticationTable]Entity.class);
+		RoleEntity roleEntity = mock(RoleEntity.class);
+		
+		Mockito.doReturn(true).when(_appService).checkIfRoleAlreadyAssigned(any([=AuthenticationTable]Entity.class), any(RoleEntity.class));
+		_appService.checkIfRoleAlreadyAssigned([=AuthenticationTable?uncap_first]Entity,roleEntity);  
+		verify(_appService).checkIfRoleAlreadyAssigned([=AuthenticationTable?uncap_first]Entity,roleEntity);
+		Mockito.when(_mapper.create[=AuthenticationTable]roleInputTo[=AuthenticationTable]roleEntity(any(Create[=AuthenticationTable]roleInput.class))).thenReturn([=AuthenticationTable?uncap_first]roleEntity); 
+		Mockito.when(_[=AuthenticationTable?uncap_first]Manager.findById(<#if (AuthenticationType!="none" && !UserInput??)>any(Long.class)<#elseif AuthenticationType!="none" && UserInput??><#if CompositeKeyClasses?? && CompositeKeyClasses?seq_contains(ClassName)>any([=AuthenticationTable]Id.class)<#else><#list PrimaryKeys as key,value><#if value?lower_case == "long">anyLong()<#elseif value?lower_case == "integer">any(Integer.class)<#elseif value?lower_case == "short">any(Short.class)<#elseif value?lower_case == "double">any(Double.class)<#elseif value?lower_case == "string">anyString()</#if></#list></#if></#if>)).thenReturn([=AuthenticationTable?uncap_first]Entity);
+		Mockito.when(_roleManager.findById(anyLong())).thenReturn(roleEntity);
+		Mockito.doNothing().when([=AuthenticationTable?uncap_first]Entity).add[=AuthenticationTable]roles(any([=AuthenticationTable]roleEntity.class));
+		Mockito.doNothing().when(roleEntity).add[=AuthenticationTable]roles(any([=AuthenticationTable]roleEntity.class));
+		
+		Mockito.when(_[=AuthenticationTable?uncap_first]roleManager.create(any([=AuthenticationTable]roleEntity.class))).thenReturn([=AuthenticationTable?uncap_first]roleEntity); 
+		<#if ProcessManagement>
+ 		doNothing().when(idmIdentityService).addUserGroupMapping(anyString(),anyString());
+	    </#if>
+	    
+        Assertions.assertThat(_appService.create([=AuthenticationTable?uncap_first]role)).isEqualTo(_mapper.[=AuthenticationTable?uncap_first]AndRoleEntityToCreate[=AuthenticationTable?cap_first]roleOutput(null, null)); 
+    } 
+
+	@Test
+	public void create[=AuthenticationTable]role_[=AuthenticationTable]roleIsNotNullAnd[=AuthenticationTable]roleDoesNotExistAnd[=AuthenticationTable]IdOrPermssionIdIsNull_ReturnNull() {
+
+		Create[=AuthenticationTable]roleInput [=AuthenticationTable?uncap_first]role = new Create[=AuthenticationTable]roleInput();
+		[=AuthenticationTable?uncap_first]role.setRoleId(null);
+
+		Assertions.assertThat(_appService.create([=AuthenticationTable?uncap_first]role)).isEqualTo(null);
+	}
+
+	@Test
+	public void create[=AuthenticationTable]role_[=AuthenticationTable]roleIsNotNullAnd[=AuthenticationTable]roleDoesNotExistAnd[=AuthenticationTable]IdOrPermssionIdIsNotNullAnd[=AuthenticationTable]OrRoleDoesNotExist_ReturnNull() {
+
+		Create[=AuthenticationTable]roleInput [=AuthenticationTable?uncap_first]role = mock(Create[=AuthenticationTable]roleInput.class);
+
+		Mockito.when(_roleManager.findById(anyLong())).thenReturn(null);
+		Assertions.assertThat(_appService.create([=AuthenticationTable?uncap_first]role)).isEqualTo(null);
+	}	
+	
+    @Test
+	public void update[=AuthenticationTable]role_[=AuthenticationTable]roleIsNotNullAnd[=AuthenticationTable]roleExistAnd[=AuthenticationTable]IdOrPermssionIdIsNull_ReturnNull() {
+
+		Update[=AuthenticationTable]roleInput [=AuthenticationTable?uncap_first]role = new Update[=AuthenticationTable]roleInput();
+		[=AuthenticationTable?uncap_first]role.setRoleId(null);
+
+		Assertions.assertThat(_appService.update([=AuthenticationTable?uncap_first]RoleId,[=AuthenticationTable?uncap_first]role)).isEqualTo(null);
+	}
+
+	@Test
+	public void update[=AuthenticationTable]role_[=AuthenticationTable]roleIsNotNullAnd[=AuthenticationTable]roleExistAnd[=AuthenticationTable]IdOrPermssionIdIsNotNullAnd[=AuthenticationTable]OrRoleDoesNotExist_ReturnNull() {
+
+		Update[=AuthenticationTable]roleInput [=AuthenticationTable?uncap_first]role = mock(Update[=AuthenticationTable]roleInput.class);
+
+		Mockito.when(_roleManager.findById(anyLong())).thenReturn(null);
+		Assertions.assertThat(_appService.update([=AuthenticationTable?uncap_first]RoleId,[=AuthenticationTable?uncap_first]role)).isEqualTo(null);
+	}
+
+	@Test
+	public void update[=AuthenticationTable]role_[=AuthenticationTable]roleIsNotNullAnd[=AuthenticationTable]roleDoesNotExistAndChildIsNotNullAndChildIsNotMandatory_ReturnUpdated[=AuthenticationTable]role() {
+
+		[=AuthenticationTable]roleEntity [=AuthenticationTable?uncap_first]roleEntity = new [=AuthenticationTable]roleEntity();
+		Update[=AuthenticationTable]roleInput [=AuthenticationTable?uncap_first]role = mock(Update[=AuthenticationTable]roleInput.class);
+		RoleEntity roleEntity= mock(RoleEntity.class);
+		[=AuthenticationTable]Entity [=AuthenticationTable?uncap_first]Entity = mock ([=AuthenticationTable]Entity.class);
+		[=AuthenticationTable?uncap_first]roleEntity.setRole(roleEntity);
+
+		Mockito.when(_mapper.update[=AuthenticationTable]roleInputTo[=AuthenticationTable]roleEntity(any(Update[=AuthenticationTable]roleInput.class))).thenReturn([=AuthenticationTable?uncap_first]roleEntity);
+		Mockito.when(_[=AuthenticationTable?uncap_first]Manager.findById(<#if (AuthenticationType!="none" && !UserInput??)>any(Long.class)<#elseif AuthenticationType!="none" && UserInput??><#if CompositeKeyClasses?? && CompositeKeyClasses?seq_contains(ClassName)>any([=AuthenticationTable]Id.class)<#else><#list PrimaryKeys as key,value><#if value?lower_case == "long">anyLong()<#elseif value?lower_case == "integer">any(Integer.class)<#elseif value?lower_case == "short">any(Short.class)<#elseif value?lower_case == "double">any(Double.class)<#elseif value?lower_case == "string">anyString()</#if></#list></#if></#if>)).thenReturn([=AuthenticationTable?uncap_first]Entity);
+		Mockito.when(_roleManager.findById(anyLong())).thenReturn(roleEntity); 
+		Mockito.when(_[=AuthenticationTable?uncap_first]roleManager.update(any([=AuthenticationTable]roleEntity.class))).thenReturn([=AuthenticationTable?uncap_first]roleEntity);
+		<#if ProcessManagement>
+ 		doNothing().when(idmIdentityService).updateUserGroupMapping(anyString(),anyString());
+	 	</#if>
+	 		
+		Assertions.assertThat(_appService.update([=AuthenticationTable?uncap_first]RoleId,[=AuthenticationTable?uncap_first]role)).isEqualTo(_mapper.[=AuthenticationTable?uncap_first]roleEntityToUpdate[=AuthenticationTable]roleOutput([=AuthenticationTable?uncap_first]roleEntity));
+	}
+    
+    @Test 
+	public void checkIfRoleAlreadyAssigned_[=AuthenticationTable]EntityAndRoleEntityIsNotNullAnd[=AuthenticationTable]RoleSetIsEmpty_ReturnFalse() {
+
+	    RoleEntity roleEntity= mock(RoleEntity.class);
+		[=AuthenticationTable]Entity [=AuthenticationTable?uncap_first]Entity = mock ([=AuthenticationTable]Entity.class);
+	    Assertions.assertThat(_appService.checkIfRoleAlreadyAssigned([=AuthenticationTable?uncap_first]Entity, roleEntity)).isEqualTo(false);
+	}
+	
+	@Test 
+	public void checkIfRoleAlreadyAssigned_[=AuthenticationTable]EntityAndRoleEntityIsNotNullAnd[=AuthenticationTable]RoleSetIsNotEmpty_ReturnTrue() {
+
+    	RoleEntity roleEntity= new RoleEntity();
+		roleEntity.setId(1L);
+		
+	    [=AuthenticationTable]roleEntity [=AuthenticationTable?uncap_first]role= new [=AuthenticationTable]roleEntity();
+	    [=AuthenticationTable?uncap_first]role.setRoleId(1L);  
+		[=AuthenticationTable?uncap_first]role.setRole(roleEntity);
+		
+		Set<[=AuthenticationTable]roleEntity> up= new HashSet<[=AuthenticationTable]roleEntity>();
+	    up.add([=AuthenticationTable?uncap_first]role);
+		[=AuthenticationTable]Entity [=AuthenticationTable?uncap_first]Entity = mock ([=AuthenticationTable]Entity.class);
+	    Mockito.when([=AuthenticationTable?uncap_first]Entity.get[=AuthenticationTable]rolesSet()).thenReturn(up);
+		Assertions.assertThat(_appService.checkIfRoleAlreadyAssigned([=AuthenticationTable?uncap_first]Entity, roleEntity)).isEqualTo(true);
+	}
+	
+	@Test
+	public void delete[=AuthenticationTable]role_[=AuthenticationTable]roleIsNotNullAnd[=AuthenticationTable]roleExists_[=AuthenticationTable]roleRemoved() {
+
+		[=AuthenticationTable]roleEntity [=AuthenticationTable?uncap_first]role = mock([=AuthenticationTable]roleEntity.class);
+		[=AuthenticationTable]Entity [=AuthenticationTable?uncap_first] = mock([=AuthenticationTable]Entity.class);
+		RoleEntity role = mock(RoleEntity.class);
+		
+		Mockito.when(_[=AuthenticationTable?uncap_first]roleManager.findById(any([=AuthenticationTable]roleId.class))).thenReturn([=AuthenticationTable?uncap_first]role);
+		Mockito.when(_[=AuthenticationTable?uncap_first]Manager.findById(<#if (AuthenticationType!="none" && !UserInput??)>any(Long.class)<#elseif AuthenticationType!="none" && UserInput??><#if CompositeKeyClasses?? && CompositeKeyClasses?seq_contains(ClassName)>any([=AuthenticationTable]Id.class)<#else><#list PrimaryKeys as key,value><#if value?lower_case == "long">anyLong()<#elseif value?lower_case == "integer">any(Integer.class)<#elseif value?lower_case == "short">any(Short.class)<#elseif value?lower_case == "double">any(Double.class)<#elseif value?lower_case == "string">anyString()</#if></#list></#if></#if>)).thenReturn([=AuthenticationTable?uncap_first]);
+		Mockito.when(_roleManager.findById(any(Long.class))).thenReturn(role);
+		
+		<#if ProcessManagement>
+        RoleEntity roleEntity= mock(RoleEntity.class);
+ 		[=AuthenticationTable]Entity [=AuthenticationTable?uncap_first]Entity = mock ([=AuthenticationTable]Entity.class);
+        
+ 		Mockito.when(_[=AuthenticationTable?uncap_first]Manager.findById(<#if (AuthenticationType!="none" && !UserInput??)>any(Long.class)<#elseif AuthenticationType!="none" && UserInput??><#if CompositeKeyClasses?? && CompositeKeyClasses?seq_contains(ClassName)>any([=AuthenticationTable]Id.class)<#else><#list PrimaryKeys as key,value><#if value?lower_case == "long">anyLong()<#elseif value?lower_case == "integer">any(Integer.class)<#elseif value?lower_case == "short">any(Short.class)<#elseif value?lower_case == "double">any(Double.class)<#elseif value?lower_case == "string">anyString()</#if></#list></#if></#if>)).thenReturn([=AuthenticationTable?uncap_first]Entity);
+ 		Mockito.when(_roleManager.findById(anyLong())).thenReturn(roleEntity); 
+ 		doNothing().when(idmIdentityService).updateUserGroupMapping(anyString(),anyString());
+	     </#if>
+	     
+	    Mockito.doNothing().when([=AuthenticationTable?uncap_first]).remove[=AuthenticationTable]roles(any([=AuthenticationTable?cap_first]roleEntity.class));
+	    Mockito.doNothing().when(role).remove[=AuthenticationTable]roles(any([=AuthenticationTable?cap_first]roleEntity.class));
+	   
+		_appService.delete([=AuthenticationTable?uncap_first]RoleId); 
+		verify(_[=AuthenticationTable?uncap_first]roleManager).findById([=AuthenticationTable?uncap_first]RoleId);
+	}
+	
+
+	
+	@Test
+	public void Find_ListIsEmpty_ReturnList() throws Exception {
+
+		List<[=AuthenticationTable]roleEntity> list = new ArrayList<>();
+		Page<[=AuthenticationTable]roleEntity> foundPage = new PageImpl(list);
+		Pageable pageable = mock(Pageable.class);
+		List<Find[=AuthenticationTable]roleByIdOutput> output = new ArrayList<>();
+		SearchCriteria search= new SearchCriteria();
+//		search.setType(1);
+//		search.setValue("xyz");
+//		search.setOperator("equals");
+
+		Mockito.when(_appService.search(any(SearchCriteria.class))).thenReturn(new BooleanBuilder());
+		Mockito.when(_[=AuthenticationTable?uncap_first]roleManager.findAll(any(Predicate.class),any(Pageable.class))).thenReturn(foundPage);
+		Assertions.assertThat(_appService.find(search, pageable)).isEqualTo(output);
+	}
+	
+	@Test
+	public void Find_ListIsNotEmpty_ReturnList() throws Exception {
+
+		List<[=AuthenticationTable]roleEntity> list = new ArrayList<>();
+		[=AuthenticationTable]roleEntity [=AuthenticationTable?uncap_first]role = mock([=AuthenticationTable]roleEntity.class);
+		list.add([=AuthenticationTable?uncap_first]role);
+    	Page<[=AuthenticationTable]roleEntity> foundPage = new PageImpl(list);
+		Pageable pageable = mock(Pageable.class);
+		List<Find[=AuthenticationTable]roleByIdOutput> output = new ArrayList<>();
+        SearchCriteria search= new SearchCriteria();
+//		search.setType(1);
+//		search.setValue("xyz");
+//		search.setOperator("equals");
+		output.add(_mapper.[=AuthenticationTable?uncap_first]roleEntityToFind[=AuthenticationTable]roleByIdOutput([=AuthenticationTable?uncap_first]role));
+    	
+    	Mockito.when(_appService.search(any(SearchCriteria.class))).thenReturn(new BooleanBuilder());
+    	Mockito.when(_[=AuthenticationTable?uncap_first]roleManager.findAll(any(Predicate.class),any(Pageable.class))).thenReturn(foundPage);
+		Assertions.assertThat(_appService.find(search, pageable)).isEqualTo(output);
+	}
+	
+  @Test
+	public void searchKeyValuePair_PropertyExists_ReturnBooleanBuilder() {
+		Q[=AuthenticationTable]roleEntity [=AuthenticationTable?uncap_first]role = Q[=AuthenticationTable]roleEntity.[=AuthenticationTable?uncap_first]roleEntity;
+	    
+	  SearchFields searchFields = new SearchFields();
+		searchFields.setOperator("equals");
+		searchFields.setSearchValue(String.valueOf(ID));
+		Map<String,SearchFields> map = new HashMap<>();
+		map.put("roleId",searchFields);
+		
+		BooleanBuilder builder = new BooleanBuilder();
+		builder.and([=AuthenticationTable?uncap_first]role.role.id.eq(ID));
+		
+		Map<String,String> searchMap = new HashMap<String,String>();
+		searchMap.put("roleId",String.valueOf(ID));
+		
+		Assertions.assertThat(_appService.searchKeyValuePair([=AuthenticationTable?uncap_first]role,map,searchMap)).isEqualTo(builder);
+	}
+	
+	@Test (expected = Exception.class)
+	public void checkProperties_PropertyDoesNotExist_ThrowException() throws Exception {
+		List<String> list = new ArrayList<>();
+		list.add("xyz");
+		_appService.checkProperties(list);
+	}
+	
+	@Test
+	public void checkProperties_PropertyExists_ReturnNothing() throws Exception {
+		List<String> list = new ArrayList<>();
+		_appService.checkProperties(list);
+	}
+	
+  @Test
+	public void search_SearchIsNotNullAndSearchContainsCaseThree_ReturnBooleanBuilder() throws Exception {
+		Q[=AuthenticationTable]roleEntity [=AuthenticationTable?uncap_first]role = Q[=AuthenticationTable]roleEntity.[=AuthenticationTable?uncap_first]roleEntity;
+		List<SearchFields> fieldsList= new ArrayList<>();
+		SearchFields fields=new SearchFields();
+		SearchCriteria search= new SearchCriteria();
+		search.setType(3);
+		search.setValue(String.valueOf(ID));
+		search.setOperator("equals");
+		
+		Map<String,String> searchMap = new HashMap<String,String>();
+		searchMap.put("roleId",String.valueOf(ID));
+		search.setJoinColumns(searchMap);
+
+		fields.setOperator("equals");
+		fields.setSearchValue(String.valueOf(ID));
+		fields.setFieldName("roleId");
+        fields.setOperator("equals");
+		fields.setSearchValue("xyz");
+        fieldsList.add(fields);
+        search.setFields(fieldsList);
+        
+		BooleanBuilder builder = new BooleanBuilder();
+		builder.or([=AuthenticationTable?uncap_first]role.role.id.eq(ID));
+		
+		Assertions.assertThat(_appService.search(search)).isEqualTo(builder);
+	}
+	
+	@Test
+	public void  search_StringIsNull_ReturnNull() throws Exception {
+
+		Assertions.assertThat(_appService.search(null)).isEqualTo(null);
+	}
+	
+   //[=AuthenticationTable]
+	@Test
+	public void Get[=AuthenticationTable]_If[=AuthenticationTable]roleIdAnd[=AuthenticationTable]IdIsNotNullAnd[=AuthenticationTable]roleExists_Return[=AuthenticationTable]() {
+		[=AuthenticationTable]roleEntity [=AuthenticationTable?uncap_first]role = mock([=AuthenticationTable]roleEntity.class);
+		[=AuthenticationTable]Entity [=AuthenticationTable?uncap_first] = mock([=AuthenticationTable]Entity.class);
+
+		Mockito.when(_[=AuthenticationTable?uncap_first]roleManager.findById(any([=AuthenticationTable]roleId.class))).thenReturn([=AuthenticationTable?uncap_first]role);
+		Mockito.when(_[=AuthenticationTable?uncap_first]roleManager.get[=AuthenticationTable](any([=AuthenticationTable]roleId.class))).thenReturn([=AuthenticationTable?uncap_first]);
+		Assertions.assertThat(_appService.get[=AuthenticationTable]([=AuthenticationTable?uncap_first]RoleId)).isEqualTo(_mapper.[=AuthenticationTable?uncap_first]EntityToGet[=AuthenticationTable]Output([=AuthenticationTable?uncap_first], [=AuthenticationTable?uncap_first]role));
+	}
+
+	@Test 
+	public void Get[=AuthenticationTable]_If[=AuthenticationTable]roleIdAnd[=AuthenticationTable]IdIsNotNullAnd[=AuthenticationTable]roleDoesNotExist_ReturnNull() {
+		[=AuthenticationTable]roleEntity [=AuthenticationTable?uncap_first]role = mock([=AuthenticationTable]roleEntity.class);
+
+		Mockito.when(_[=AuthenticationTable?uncap_first]roleManager.findById(any([=AuthenticationTable]roleId.class))).thenReturn(null);
+		Assertions.assertThat(_appService.get[=AuthenticationTable]([=AuthenticationTable?uncap_first]RoleId)).isEqualTo(null);
+	}
+ 
+   //Role
+	@Test
+	public void GetRole_If[=AuthenticationTable]roleIdAndRoleIdIsNotNullAnd[=AuthenticationTable]roleExists_ReturnRole() {
+		[=AuthenticationTable]roleEntity [=AuthenticationTable?uncap_first]role = mock([=AuthenticationTable]roleEntity.class);
+		RoleEntity role = mock(RoleEntity.class);
+
+		Mockito.when(_[=AuthenticationTable?uncap_first]roleManager.findById(any([=AuthenticationTable]roleId.class))).thenReturn([=AuthenticationTable?uncap_first]role);
+		Mockito.when(_[=AuthenticationTable?uncap_first]roleManager.getRole(any([=AuthenticationTable]roleId.class))).thenReturn(role);
+		Assertions.assertThat(_appService.getRole([=AuthenticationTable?uncap_first]RoleId)).isEqualTo(_mapper.roleEntityToGetRoleOutput(role, [=AuthenticationTable?uncap_first]role));
+	}
+
+	@Test 
+	public void GetRole_If[=AuthenticationTable]roleIdAndRoleIdIsNotNullAnd[=AuthenticationTable]roleDoesNotExist_ReturnNull() {
+		[=AuthenticationTable]roleEntity [=AuthenticationTable?uncap_first]role = mock([=AuthenticationTable]roleEntity.class);
+
+		Mockito.when(_[=AuthenticationTable?uncap_first]roleManager.findById(any([=AuthenticationTable]roleId.class))).thenReturn(null);
+		Assertions.assertThat(_appService.getRole([=AuthenticationTable?uncap_first]RoleId)).isEqualTo(null);
+	}
+ 
+    @Test
+	public void Parse[=AuthenticationTable]RoleKey_KeysStringIsNotEmptyAndKeyValuePairExists_Return[=AuthenticationTable]roleId()
+	{
+
+		[=AuthenticationTable]roleId [=AuthenticationTable?uncap_first]roleId = new [=AuthenticationTable]roleId();
+		[=AuthenticationTable?uncap_first]roleId.setRoleId(Long.valueOf(ID));
+        <#if (AuthenticationType!="none" && !UserInput??) >
+        String keyString= "[=AuthenticationTable?uncap_first]Id=15,roleId=15";
+    	[=AuthenticationTable?uncap_first]roleId.setUserId(Long.valueOf(ID));
+  		<#elseif AuthenticationType!="none" && UserInput??>
+  		<#if PrimaryKeys??>
+  		String keyString= "<#list PrimaryKeys as key,value><#if value?lower_case == "long" || value?lower_case == "integer" || value?lower_case == "short" || value?lower_case == "double" || value?lower_case == "boolean" || value?lower_case == "date" || value?lower_case == "string">[=AuthenticationTable?uncap_first][=key?cap_first]=15,</#if></#list>roleId=15";
+  		<#list PrimaryKeys as key,value>
+  		<#if value?lower_case == "string" >
+		[=AuthenticationTable?uncap_first]roleId.set[=AuthenticationTable][=key?cap_first](String.valueOf(ID));
+		<#elseif value?lower_case == "long" >
+		[=AuthenticationTable?uncap_first]roleId.set[=AuthenticationTable][=key?cap_first](Long.valueOf(ID));
+		<#elseif value?lower_case == "integer">
+		[=AuthenticationTable?uncap_first]roleId.set[=AuthenticationTable][=key?cap_first](Integer.valueOf(ID.intValue()));
+        <#elseif value?lower_case == "short">
+        [=AuthenticationTable?uncap_first]roleId.set[=AuthenticationTable][=key?cap_first](Short.valueOf(ID));
+		<#elseif value?lower_case == "double">
+		[=AuthenticationTable?uncap_first]roleId.set[=AuthenticationTable][=key?cap_first](Double.valueOf(ID));
+		</#if>
+  		</#list>
+  		</#if>
+  		</#if>
+		Assertions.assertThat(_appService.parse[=AuthenticationTable]roleKey(keyString)).isEqualToComparingFieldByField([=AuthenticationTable?uncap_first]roleId);
+	}
+	
+	@Test
+	public void Parse[=AuthenticationTable]RoleKey_KeysStringIsEmpty_ReturnNull()
+	{
+		
+		String keyString= "";
+		Assertions.assertThat(_appService.parse[=AuthenticationTable]roleKey(keyString)).isEqualTo(null);
+	}
+	
+	@Test
+	public void Parse[=AuthenticationTable]RoleKey_KeysStringIsNotEmptyAndKeyValuePairDoesNotExist_ReturnNull()
+	{
+		String keyString= "roleId";
+		Assertions.assertThat(_appService.parse[=AuthenticationTable]roleKey(keyString)).isEqualTo(null);
+	}
+
+}
+
